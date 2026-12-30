@@ -26,8 +26,8 @@ INK = QColor(0x16, 0x17, 0x1A)
 
 # Arrow outline on a 24 unit grid, tip at (0, 0). Inset a little so the
 # stroked, rounded outline stays inside the grid.
-_PTS = [(0, 0), (0, 17.2), (4.1, 13.4), (6.9, 19.8), (9.9, 18.5), (7.1, 12.3), (12.6, 12.0)]
-INSET = 1.3  # stroke half-width we reserve at the tip
+_PTS = [(0.8, 0.8), (3.0, 15.6), (6.6, 11.6), (12.6, 10.4)]  # no tail: just the head
+INSET = 2.2  # stroke half-width we reserve at the tip
 
 
 def arrow_path() -> QPainterPath:
@@ -67,10 +67,10 @@ def draw_cursor(p: QPainter, x: float, y: float, size: float = 22, state: str = 
         p.drawPath(path.translated(0.5, dy))
 
     # white rim, then the ink, both with round joins
-    p.setPen(pen(QColor(255, 255, 255), 3.6))
+    p.setPen(pen(QColor(255, 255, 255), 5.6))
     p.setBrush(QBrush(QColor(255, 255, 255)))
     p.drawPath(path)
-    p.setPen(pen(fill, 1.5))
+    p.setPen(pen(fill, 3.4))
     p.setBrush(QBrush(fill))
     p.drawPath(path)
     p.restore()

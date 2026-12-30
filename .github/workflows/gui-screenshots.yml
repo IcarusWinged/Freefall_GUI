@@ -5,6 +5,9 @@ on:
   push:
     paths: ["gui/**", ".github/workflows/gui-screenshots.yml"]
 
+permissions:
+  contents: write
+
 jobs:
   shots:
     runs-on: windows-latest
@@ -28,3 +31,26 @@ jobs:
         with:
           name: screenshots-${{ matrix.binding }}
           path: shots/*.png
+
+  publish:
+    needs: shots
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: collected
+          pattern: screenshots-*
+          merge-multiple: true
+      - name: Push screenshots to the screenshots branch
+        run: |
+          mkdir ../out && cp collected/*.png ../out/
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan screenshots
+          git rm -rf . -q
+          mkdir shots && cp ../out/*.png shots/
+          git add shots
+          git commit -q -m "GUI screenshots"
+          git push -f origin screenshots

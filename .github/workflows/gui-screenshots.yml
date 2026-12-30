@@ -1,0 +1,30 @@
+name: GUI screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["gui/**", ".github/workflows/gui-screenshots.yml"]
+
+jobs:
+  shots:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        binding: [pyside6, pyqt6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r gui/requirements-${{ matrix.binding }}.txt
+      - name: Render screenshots
+        working-directory: gui
+        env:
+          FREEFALL_QT: ${{ matrix.binding }}
+        run: python -m freefall_gui.shots ../shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.binding }}
+          path: shots/*.png

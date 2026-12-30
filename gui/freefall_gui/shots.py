@@ -31,6 +31,7 @@ def scenes():
         "overlay-working": lambda: OverlayScene("working", bubble=True),
         "overlay-confirm": lambda: OverlayScene("waiting", confirm=True),
         "buddy-states": lambda: BuddySheet(),
+        "cursor": lambda: __import__("freefall_gui.cursor", fromlist=["CursorSheet"]).CursorSheet(),
     }
     for name, *_ in PANES:
         out[f"settings-{name.lower()}"] = lambda n=name: Settings(M.idle(), n)

@@ -31,6 +31,16 @@ jobs:
         with:
           name: screenshots-${{ matrix.binding }}
           path: shots/*.png
+      - name: Stress test (fake brain, 20000 events)
+        working-directory: gui
+        env:
+          FREEFALL_QT: ${{ matrix.binding }}
+        run: python -m freefall_gui.stress --events 20000 --out ../stress/${{ matrix.binding }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stress-${{ matrix.binding }}
+          path: stress/*.json
 
   publish:
     needs: shots
@@ -43,14 +53,21 @@ jobs:
           path: collected
           pattern: screenshots-*
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          path: stress
+          pattern: stress-*
+          merge-multiple: true
       - name: Push screenshots to the screenshots branch
         run: |
-          mkdir ../out && cp collected/*.png ../out/
+          mkdir ../out && cp collected/*.png ../out/ && mkdir ../stressout && cp stress/*.json ../stressout/ 2>/dev/null || true
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git checkout --orphan screenshots
           git rm -rf . -q
           mkdir shots && cp ../out/*.png shots/
-          git add shots
+          mkdir -p stress && cp ../stressout/*.json stress/ 2>/dev/null || true
+          git add shots stress
           git commit -q -m "GUI screenshots"
           git push -f origin screenshots

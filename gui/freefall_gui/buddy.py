@@ -85,6 +85,18 @@ def _drop() -> QPainterPath:
     return _DROP
 
 
+def cursor_ink(state: str):
+    if state == "idle":
+        return "dark"
+    if state in ("waiting", "paused"):
+        return th.hold
+    if state == "error":
+        return th.cutaway
+    if state == "done":
+        return th.landed
+    return th.canopy
+
+
 def draw_buddy(
     p: QPainter,
     state: str,
@@ -96,99 +108,41 @@ def draw_buddy(
     breath: float = 0.0,
     burst: float | None = None,
 ) -> None:
-    """Paint the Drop with its state effects. (x, y) is the top left of its 28 unit box."""
+    """The buddy is the Freefall cursor. (x, y) is the top left of its 28 unit box; the
+    pointer tip sits near the top left. Rings and the arc show the state."""
+    from .cursor import draw_cursor
+
+    size = 24.0 * scale
+    hx, hy = x + 5 * scale, y + 4 * scale  # hotspot
+    k = size / 20.0
+    cx, cy = hx + 7.2 * k, hy + 9.6 * k  # centre of the head, where rings are drawn
     p.save()
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    p.translate(x, y)
-    p.scale(scale, scale)
-    # breathing: scale about the circle centre, lift 1.5
-    p.translate(16, 16 - 1.5 * breath)
-    p.scale(1 + 0.035 * breath, 1 + 0.035 * breath)
-    p.translate(-16, -16)
-
-    # glow
-    glow_color = {
-        "waiting": with_alpha(th.hold, 0.45),
-        "paused": with_alpha(th.hold, 0.45),
-        "error": with_alpha(th.cutaway, 0.40),
-        "working": with_alpha(th.canopy, 0.55),
-    }.get(state, with_alpha(th.canopy, 0.40))
-    g = QRadialGradient(QPointF(16, 19), 17)
-    g.setColorAt(0.0, glow_color)
-    g.setColorAt(0.55, with_alpha(glow_color, glow_color.alphaF() * 0.35))
-    g.setColorAt(1.0, with_alpha(glow_color, 0.0))
-    p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(QBrush(g))
-    p.drawEllipse(QPointF(16, 19), 17, 17)
-
     if state == "listening":
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.setPen(pen(th.canopy, 1.6))
         p.setOpacity(0.55)
-        r = 11 * (1 + mic * 0.9)
-        p.drawEllipse(QPointF(16, 16), r, r)
+        r = 11 * scale * (1 + mic * 0.9)
+        p.drawEllipse(QPointF(cx, cy), r, r)
         p.setPen(pen(th.canopy, 1.2))
         p.setOpacity(0.22)
-        r2 = 11 * (1.3 + mic * 1.3)
-        p.drawEllipse(QPointF(16, 16), r2, r2)
+        r2 = 11 * scale * (1.3 + mic * 1.3)
+        p.drawEllipse(QPointF(cx, cy), r2, r2)
         p.setOpacity(1.0)
     if burst is not None and burst < 0.6:
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.setPen(pen(th.landed, 2))
         p.setOpacity(0.5 * (1 - burst / 0.6))
-        r = 11 * (0.6 + 1.6 * burst / 0.6)
-        p.drawEllipse(QPointF(16, 16), r, r)
+        r = 11 * scale * (0.6 + 1.6 * burst / 0.6)
+        p.drawEllipse(QPointF(cx, cy), r, r)
         p.setOpacity(1.0)
-
-    path = _drop()
-    box = QRectF(0, 0, 28, 28)
-    p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(QBrush(diag_gradient(box, body_colors(state))))
-    p.drawPath(path)
-
-    if state == "thinking":
-        p.save()
-        p.setClipPath(path)
-        phase = (t % 1.1) / 1.1
-        p.translate(14 + (-24 + 48 * phase), 14)
-        p.rotate(25)
-        band = QLinearGradient(QPointF(-7, 0), QPointF(7, 0))
-        band.setColorAt(0.0, QColor(255, 255, 255, 0))
-        band.setColorAt(0.35, QColor(255, 255, 255, 204))
-        band.setColorAt(0.7, with_alpha(th.sky, 0.5))
-        band.setColorAt(1.0, QColor(255, 255, 255, 0))
-        p.setBrush(QBrush(band))
-        p.drawRect(QRectF(-7, -24, 14, 48))
-        p.restore()
-
-    # highlight
-    p.save()
-    p.translate(12.5, 12.5)
-    p.rotate(-45)
-    p.setBrush(QColor(255, 255, 255, 89))
-    p.drawEllipse(QPointF(0, 0), 4.5, 3)
-    p.restore()
-
-    p.setBrush(Qt.BrushStyle.NoBrush)
-    p.setPen(pen(QColor(255, 255, 255, 242), 1.6))
-    p.drawPath(path)
-
-    # glyph
-    white = QColor(255, 255, 255)
-    if state in ("paused", "waiting"):
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(white)
-        p.drawRoundedRect(QRectF(16 - 3.3, 12.5, 2.2, 7), 0.8, 0.8)
-        p.drawRoundedRect(QRectF(16 + 1.1, 12.5, 2.2, 7), 0.8, 0.8)
-    elif state == "error":
-        draw_text(p, QRectF(11, 10, 10, 12), "!", font(11, "heavy"), white, (AF.AlignHCenter, AF.AlignVCenter))
-    elif state == "done":
-        draw_icon(p, "check", QRectF(12, 12, 8, 8), white, 3.8)
+    p.translate(0, -1.2 * scale * breath)
+    draw_cursor(p, hx, hy, size, "busy" if state in ("thinking", "working") else "idle", cursor_ink(state))
     p.restore()
 
 
 class DropMark(QWidget):
-    """The Drop as a brand mark."""
+    """The cursor as a brand mark (kept under its old name)."""
 
     def __init__(self, size: int = 16):
         super().__init__()
@@ -196,15 +150,12 @@ class DropMark(QWidget):
         self.setFixedSize(size, size)
 
     def paintEvent(self, _e) -> None:
+        from .cursor import draw_cursor
+
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.scale(self._s / 28, self._s / 28)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QBrush(diag_gradient(QRectF(0, 0, 28, 28), body_colors("idle"))))
-        p.drawPath(_drop())
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        p.setPen(pen(QColor(255, 255, 255, 230), 28 / self._s))
-        p.drawPath(_drop())
+        s = self._s
+        draw_cursor(p, s * 0.16, s * 0.08, s * 0.86, "idle", th.canopy)
 
 
 class BuddyWidget(QWidget):

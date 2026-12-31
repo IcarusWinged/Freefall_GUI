@@ -38,7 +38,7 @@ def arrow_path() -> QPainterPath:
     return path
 
 
-def draw_cursor(p: QPainter, x: float, y: float, size: float = 22, state: str = "idle", ink: str = "dark") -> None:
+def draw_cursor(p: QPainter, x: float, y: float, size: float = 22, state: str = "idle", ink="dark") -> None:
     """Paint with the hotspot at x, y. size = height of the arrow in px."""
     k = size / 20.0
     p.save()
@@ -49,7 +49,7 @@ def draw_cursor(p: QPainter, x: float, y: float, size: float = 22, state: str = 
     p.scale(k, k)
     p.translate(INSET * 0.6, INSET * 0.6)
     path = arrow_path()
-    fill = INK if ink == "dark" else th.canopy
+    fill = ink if isinstance(ink, QColor) else (INK if ink == "dark" else th.canopy)
 
     if state in ("press", "busy"):
         c = QPointF(6.2, 9.5)

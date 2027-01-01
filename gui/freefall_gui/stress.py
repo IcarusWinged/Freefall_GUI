@@ -52,6 +52,7 @@ class FakeBrain:
         self.bad_replies: list[str] = []
         self.confirm_replies = 0
         self.cmd_results = 0
+        self.cmds_sent = 0
         self.first_frame_ok = False
         self.done = threading.Event()
         self.flooded = threading.Event()
@@ -122,6 +123,7 @@ class FakeBrain:
             if i % 50 == 0:
                 await out("confirm.request", {"confirm_id": f"cf{i}", "summary": "press return (send)", "countdown_s": 60})
             if i % 25 == 0:
+                self.cmds_sent += 1
                 await out("computer.commands", {"cmds": [{"cmd_id": f"k{i}", "line": "click 640 360", "seq": i, "mode": "dry-run"}]})
             await out("task.updated", {"task_id": tid, "state": "done", "title": f"Stress task {i}"})
         await out("say", {"text": "END"})
@@ -223,7 +225,7 @@ def run(events: int, brain_url: str | None, timeout: float, out: str | None) -> 
         checks["session.create valid"] = bool(fake.first_frame_ok)
         checks["every client frame valid"] = not snapshot[2]
         checks["every confirm answered"] = snapshot[0] == confirms
-        checks["every command refused"] = snapshot[1] >= events // 25 // 2
+        checks["every command refused"] = snapshot[1] == fake.cmds_sent
     report["checks"] = checks
     report["passed"] = all(checks.values())
     text = json.dumps(report, indent=2)

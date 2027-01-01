@@ -1,0 +1,41 @@
+name: Divefall Gemini test
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Gemini model"
+        default: "gemini-3.5-flash-lite"
+      prompt:
+        description: "Request to send through Divefall"
+        default: "test: say hello in five words"
+
+permissions:
+  contents: read
+
+jobs:
+  gemini:
+    name: Divefall -> Freefall brain -> ${{ inputs.model }}
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . ./gui
+      - name: Secret present
+        run: test -n "$GEMINI_API_KEY" || { echo "Repository secret GEMINI_API is empty or missing"; exit 1; }
+      - name: Start the brain on Gemini (dry-run, nothing is clicked)
+        run: |
+          (sleep 300 | freefall serve --host 127.0.0.1 --port 8765 --provider "gemini:${{ inputs.model }}" > "$RUNNER_TEMP/brain.log" 2>&1) &
+          for i in $(seq 1 60); do python -c "import socket;socket.create_connection(('127.0.0.1',8765),1)" 2>/dev/null && break; sleep 1; done
+          tail -5 "$RUNNER_TEMP/brain.log"
+      - name: divefall check (handshake)
+        run: divefall check 8765
+      - name: divefall check --ask (real Gemini call)
+        run: divefall check 8765 --ask "${{ inputs.prompt }}" --timeout 90 | tee "$RUNNER_TEMP/answer.json"
+      - name: Brain log (keys are never printed)
+        if: always()
+        run: tail -40 "$RUNNER_TEMP/brain.log" | sed "s/$GEMINI_API_KEY/***/g"

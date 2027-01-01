@@ -48,7 +48,10 @@ class BrainLink(QObject):
     def close(self) -> None:
         self._stop.set()
         if self._loop:
-            self._loop.call_soon_threadsafe(lambda: self._out.put_nowait(None))
+            try:
+                self._loop.call_soon_threadsafe(lambda: self._out.put_nowait(None))
+            except RuntimeError:
+                pass
         if self._thread:
             self._thread.join(timeout=3)
 
@@ -56,7 +59,10 @@ class BrainLink(QObject):
     def _post(self, text: str) -> None:
         self.sent.emit(text)
         if self._loop and self._out is not None:
-            self._loop.call_soon_threadsafe(self._out.put_nowait, text)
+            try:
+                self._loop.call_soon_threadsafe(self._out.put_nowait, text)
+            except RuntimeError:  # the socket thread is gone: drop, the reconnect sends a fresh session
+                pass
 
     def send(self, type_: str, data: dict | None = None) -> None:
         self._post(envelope(type_, data, self.reducer.session))

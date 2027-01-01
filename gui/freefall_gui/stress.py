@@ -55,6 +55,7 @@ class FakeBrain:
         self.first_frame_ok = False
         self.done = threading.Event()
         self.flooded = threading.Event()
+        self.release = threading.Event()
         self.ready = threading.Event()
         self._client_v, self._brain_v = validators()
 
@@ -124,9 +125,12 @@ class FakeBrain:
                 await out("computer.commands", {"cmds": [{"cmd_id": f"k{i}", "line": "click 640 360", "seq": i, "mode": "dry-run"}]})
             await out("task.updated", {"task_id": tid, "state": "done", "title": f"Stress task {i}"})
         await out("say", {"text": "END"})
-        await asyncio.sleep(0.5)  # let the last replies come back
-        reader.cancel()
         self.flooded.set()
+        for _ in range(1200):  # stay connected until the client has drained and answered (60 s cap)
+            if self.release.is_set():
+                break
+            await asyncio.sleep(0.05)
+        reader.cancel()
 
 
 def run(events: int, brain_url: str | None, timeout: float, out: str | None) -> int:
@@ -182,6 +186,10 @@ def run(events: int, brain_url: str | None, timeout: float, out: str | None) -> 
         app.processEvents()
         time.sleep(0.01)
     _cur, peak = tracemalloc.get_traced_memory()
+    if fake:
+        time.sleep(0.5)  # replies in flight
+        snapshot = (fake.confirm_replies, fake.cmd_results, list(fake.bad_replies))
+        fake.release.set()
     link.close()
 
     expected = fake.sent if fake else link.applied
@@ -200,9 +208,9 @@ def run(events: int, brain_url: str | None, timeout: float, out: str | None) -> 
         "python_heap_peak_mb": round(peak / 1e6, 1),
         "tasks_finished": len(link.model.tasks),
         "confirms_asked": confirms,
-        "client_frames_invalid": fake.bad_replies[:5] if fake else [],
-        "confirm_replies_seen_by_brain": fake.confirm_replies if fake else None,
-        "command_results_seen_by_brain": fake.cmd_results if fake else None,
+        "client_frames_invalid": snapshot[2][:5] if fake else [],
+        "confirm_replies_seen_by_brain": snapshot[0] if fake else None,
+        "command_results_seen_by_brain": snapshot[1] if fake else None,
         "session_create_valid": fake.first_frame_ok if fake else None,
     }
     checks = {
@@ -213,9 +221,9 @@ def run(events: int, brain_url: str | None, timeout: float, out: str | None) -> 
     }
     if fake:
         checks["session.create valid"] = bool(fake.first_frame_ok)
-        checks["every client frame valid"] = not fake.bad_replies
-        checks["every confirm answered"] = fake.confirm_replies == confirms
-        checks["every command refused"] = fake.cmd_results >= events // 25 // 2
+        checks["every client frame valid"] = not snapshot[2]
+        checks["every confirm answered"] = snapshot[0] == confirms
+        checks["every command refused"] = snapshot[1] >= events // 25 // 2
     report["checks"] = checks
     report["passed"] = all(checks.values())
     text = json.dumps(report, indent=2)

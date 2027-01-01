@@ -1,0 +1,59 @@
+name: Divefall Wikipedia task
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Gemini model"
+        default: "gemini-3.5-flash-lite"
+      limit_s:
+        description: "Seconds the agent may work"
+        default: "240"
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API }}
+      MODEL: ${{ inputs.model }}
+      LIMIT_S: ${{ inputs.limit_s }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: test -n "$GEMINI_API_KEY" || { echo "Repository secret GEMINI_API is empty or missing"; exit 1; }
+      - name: System packages
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb at-spi2-core dbus dbus-x11 ffmpeg
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            clients/target
+          key: freefall-linux-${{ hashFiles('clients/Cargo.lock') }}
+      - name: Build the Freefall Linux client
+        run: cargo build --release --manifest-path clients/Cargo.toml -p freefall-linux
+      - run: pip install . ./gui
+      - name: Run the task and record it
+        run: gui/harness/wiki_task.sh "$RUNNER_TEMP/out"
+      - name: Show logs
+        if: always()
+        run: |
+          cat "$RUNNER_TEMP/out/result.txt" || true
+          tail -30 "$RUNNER_TEMP/out/client.log" || true
+          tail -30 "$RUNNER_TEMP/out/brain.log" || true
+      - name: Publish recording and frames to the recordings branch
+        if: always()
+        run: |
+          cp -r "$RUNNER_TEMP/out" ../rec
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan recordings
+          git rm -rf . -q
+          mkdir rec && cp -r ../rec/* rec/
+          git add rec
+          git commit -q -m "Divefall Wikipedia run"
+          git push -f origin recordings

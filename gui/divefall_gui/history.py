@@ -98,7 +98,7 @@ class History(Surface):
         super().__init__("surface")
         self.m, self.index = model, index
         self.setFixedSize(W, H)
-        self.setWindowTitle("Freefall History")
+        self.setWindowTitle("Divefall History")
         outer = QHBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)

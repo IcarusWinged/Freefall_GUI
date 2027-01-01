@@ -1,4 +1,4 @@
-"""Stress harness. python -m freefall_gui.stress [--events N] [--out report.json] [--brain URL]
+"""Stress harness. python -m divefall_gui.stress [--events N] [--out report.json] [--brain URL]
 
 Default: starts an in-process fake brain that speaks protocol v1, floods the real BrainLink
 and a real Popover with events, and checks that nothing is lost and every frame in both
@@ -196,7 +196,7 @@ def run(events: int, brain_url: str | None, timeout: float, out: str | None) -> 
 
     expected = fake.sent if fake else link.applied
     report = {
-        "binding": __import__("freefall_gui").BINDING,
+        "binding": __import__("divefall_gui").BINDING,
         "target": "fake-brain" if fake else brain_url,
         "events_expected": expected,
         "events_applied": link.applied,
@@ -237,7 +237,7 @@ def run(events: int, brain_url: str | None, timeout: float, out: str | None) -> 
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="freefall_gui.stress")
+    ap = argparse.ArgumentParser(prog="divefall_gui.stress")
     ap.add_argument("--events", type=int, default=20000)
     ap.add_argument("--timeout", type=float, default=120)
     ap.add_argument("--brain", metavar="URL", help="test a real brain instead of the fake one")

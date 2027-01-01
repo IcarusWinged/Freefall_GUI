@@ -1,0 +1,36 @@
+name: Divefall integration
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["gui/**", ".github/workflows/divefall-integration.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  connect:
+    name: divefall check against the real Freefall brain
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Freefall (the brain) and Divefall (the GUI, no Qt needed for check)
+        run: pip install . ./gui
+      - name: CLI smoke
+        run: |
+          divefall --help
+          divefall check 1 --timeout 3 && exit 1 || echo "unreachable brain exits 1: ok"
+      - name: Start the real brain with the scripted fake model
+        run: |
+          mkdir -p "$RUNNER_TEMP/fb"
+          (sleep 300 | python clients/scripts/fake_brain.py --data-dir "$RUNNER_TEMP/fb" > "$RUNNER_TEMP/fb.log" 2>&1) &
+          for i in $(seq 1 60); do grep -q '^PORT ' "$RUNNER_TEMP/fb.log" && break; sleep 1; done
+          cat "$RUNNER_TEMP/fb.log"
+          echo "PORT=$(grep -m1 '^PORT ' "$RUNNER_TEMP/fb.log" | cut -d' ' -f2)" >> "$GITHUB_ENV"
+      - name: divefall check (session.created)
+        run: divefall check "$PORT"
+      - name: divefall check --ask (plan, answer, done)
+        run: divefall check "$PORT" --ask "open calculator" --timeout 30

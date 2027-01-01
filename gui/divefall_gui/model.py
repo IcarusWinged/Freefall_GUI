@@ -187,7 +187,7 @@ def answered() -> AppModel:
 
 def problem() -> AppModel:
     m = idle()
-    m.answer = "Not started: Screen capture is off for Freefall. Turn it on, then try again."
+    m.answer = "Not started: Screen capture is off for Divefall. Turn it on, then try again."
     m.answer_is_problem = True
     return m
 
@@ -207,7 +207,7 @@ def offer() -> AppModel:
 def unreachable() -> AppModel:
     m = idle()
     m.status = "unreachable"
-    m.brain_note = "Freefall could not reach its brain at ws://127.0.0.1:8765. Starting it again may fix this."
+    m.brain_note = "Divefall could not reach the Freefall brain at ws://127.0.0.1:8765. Run: divefall start"
     return m
 
 
@@ -215,5 +215,5 @@ def listening() -> AppModel:
     m = idle()
     m.activity = "listening"
     m.live = True
-    m.update_note = "Freefall 0.5.1 is out."
+    m.update_note = "Divefall 0.5.1 is out."
     return m

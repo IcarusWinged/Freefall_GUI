@@ -15,7 +15,7 @@ DEFAULT_URL = "ws://127.0.0.1:8765/v1/session"
 MODE_WIRE = {"Dry-run": "dry-run", "Background": "background", "Drive": "drive", "Guide": "guide"}
 WIRE_MODE = {v: k for k, v in MODE_WIRE.items()}
 ALL_MODES = ["dry-run", "background", "drive", "guide"]
-CLIENT_NAME = "freefall-gui-python"
+CLIENT_NAME = "divefall-gui-python"
 
 _ids = itertools.count(1)
 _T0 = time.monotonic()

@@ -1,9 +1,9 @@
-"""The Freefall cursor: a classic pointer arrow, softened.
+"""The Divefall cursor: a classic pointer arrow, softened.
 
 Apple-style: a slim arrow with a notch, tip at the hotspot, a thick white rim
 and soft shadow so it reads on any background. Every corner is rounded (round
 joins), including the tip. Two inks: "dark" (default, like the system arrow)
-and "canopy" (Freefall orange, used while the agent is driving).
+and "canopy" (Divefall orange, used while the agent is driving).
 States only add a ring around the arrow, never change its shape."""
 
 from __future__ import annotations
@@ -91,7 +91,7 @@ class CursorSheet(QWidget):
         ink = QColor(0x15, 0x17, 0x1C)
         rrect(p, QRectF(20, 20, 260, 380), 14, QColor(255, 255, 255), QColor(0, 0, 0, 25), 1)
         draw_cursor(p, 92, 90, 190, "idle")
-        draw_text(p, QRectF(20, 350, 260, 30), "Freefall cursor", font(13, "semibold"), ink, (AF.AlignHCenter, AF.AlignVCenter))
+        draw_text(p, QRectF(20, 350, 260, 30), "Divefall cursor", font(13, "semibold"), ink, (AF.AlignHCenter, AF.AlignVCenter))
         cells = [("Idle", "idle", "dark"), ("Driving", "busy", "canopy"), ("Press", "press", "dark")]
         themes = ((QColor(255, 255, 255), ink), (QColor(0x1D, 0x1F, 0x26), QColor(0xF3, 0xF4, 0xF7)))
         for row, (bg, fg) in enumerate(themes):

@@ -1,10 +1,10 @@
 """One import point for Qt.
 
 The whole GUI is written once and runs on PySide6 (default) or PyQt6.
-Pick the binding with the FREEFALL_QT environment variable:
+Pick the binding with the DIVEFALL_QT environment variable:
 
-    FREEFALL_QT=pyside6   (default)
-    FREEFALL_QT=pyqt6
+    DIVEFALL_QT=pyside6   (default)
+    DIVEFALL_QT=pyqt6
 
 Only fully scoped enums are used (Qt.AlignmentFlag.AlignLeft, never
 Qt.AlignLeft) because PyQt6 requires them. Combine flags with flags().
@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import os
 
-_choice = os.environ.get("FREEFALL_QT", "pyside6").strip().lower()
+_choice = os.environ.get("DIVEFALL_QT", "pyside6").strip().lower()
 
 if _choice in ("pyqt6", "pyqt"):
     from PyQt6 import QtCore, QtGui, QtWidgets
@@ -91,5 +91,5 @@ def make_app(argv=None):
 
     app = QApplication.instance() or QApplication(argv if argv is not None else sys.argv)
     app.setStyle("Fusion")
-    app.setApplicationName("Freefall")
+    app.setApplicationName("Divefall")
     return app

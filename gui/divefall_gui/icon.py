@@ -1,4 +1,4 @@
-"""App icon: the Freefall cursor on a canopy tile. app_icon() for the window, IconSheet for shots."""
+"""App icon: the Divefall cursor on a canopy tile. app_icon() for the window, IconSheet for shots."""
 
 from __future__ import annotations
 

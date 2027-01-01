@@ -95,7 +95,7 @@ class Settings(Surface):
         super().__init__("surface")
         self.m = model
         self.setFixedSize(W, H)
-        self.setWindowTitle("Freefall Settings")
+        self.setWindowTitle("Divefall Settings")
         self.pane = pane
         outer = QHBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -153,14 +153,14 @@ class Settings(Surface):
         g.toggle("Follow my cursor when idle", None, True)
 
         d = Group("Drawing on screen")
-        d.toggle("Let Freefall draw on my screen", "Boxes, arrows, numbered steps, notes and written answers. Esc clears them; click one to dismiss it.", True)
+        d.toggle("Let Divefall draw on my screen", "Boxes, arrows, numbered steps, notes and written answers. Esc clears them; click one to dismiss it.", True)
         d.toggle("Let the model see its drawings", "On: the drawings are in the screenshots, so the model can check where it drew. Private mode never includes them.", False)
         ps = Segments(["Slow", "Normal", "Fast"], 1, "track")
         ps.setFixedWidth(220)
         d.row("Pointer speed", ps)
 
         s = Group("Startup")
-        s.toggle("Open Freefall at login", None, False)
+        s.toggle("Open Divefall at login", None, False)
         s.toggle("Check for updates once a day", "Asks GitHub for a newer signed release and only tells you; nothing downloads without your OK.", False)
 
         b = Group("Setup")
@@ -169,8 +169,8 @@ class Settings(Surface):
 
     def _safety_group(self) -> Group:
         s = Group("Safety")
-        s.toggle("Ask before sending, deleting, paying or entering a password", "Off: Freefall asks only before quitting an app or closing a window or tab.", True)
-        s.row("Countdown", wrap(hbox(Text("3 s", T_MONO, "regular", "ink2", mono=True), Stepper(3), spacing=8)), "How long a confirmation waits. If you don't choose Now, Freefall does not do it.")
+        s.toggle("Ask before sending, deleting, paying or entering a password", "Off: Divefall asks only before quitting an app or closing a window or tab.", True)
+        s.row("Countdown", wrap(hbox(Text("3 s", T_MONO, "regular", "ink2", mono=True), Stepper(3), spacing=8)), "How long a confirmation waits. If you don't choose Now, Divefall does not do it.")
         s.toggle("Allow Drive mode", "Drive uses your real mouse and keyboard. Press Esc twice to stop.", self.m.drive_allowed)
         s.row("Stop", Text("Esc twice, always on", T_BODY, "regular", "ink2"))
         tol = Segments(["Strict", "Normal", "Loose"], 1, "track")
@@ -185,7 +185,7 @@ class Settings(Surface):
 
         status = wrap(hbox(_DotLabel("Connected", "landed"), Field("ws://127.0.0.1:8765", mono=True, width=230), spacing=8))
         g.row("Brain", status)
-        g.toggle("Start the brain automatically", "When nothing answers at a local brain URL, Freefall starts one with your model and keys.", True)
+        g.toggle("Start the brain automatically", "When nothing answers at a local brain URL, Divefall starts one with your model and keys.", True)
         prov = wrap(hbox(Picker(["OpenAI", "Anthropic", "Gemini", "OpenRouter", "DeepSeek", "Local", "Demo"], 0, 110), Field(m.model, mono=True, width=130), spacing=8))
         g.row("Provider and model", prov)
         g.note("Best planner in the benchmark for this provider: gpt-6.1-terra.")
@@ -215,7 +215,7 @@ class Settings(Surface):
         k = Group("API keys")
         k.row("Key", Picker(["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY"], 0, 200, True))
         k.row("Saved in Credential Manager", Button("Replace", "secondary"))
-        k.note("Keys stay in your Windows Credential Manager. Freefall hands the selected model's key (and the OpenAI key, for voice) only to the brain it starts on this PC, as that process's environment: never over the network, never to files or logs. Saving a key or changing the model restarts that brain.")
+        k.note("Keys stay in your Windows Credential Manager. Divefall hands the selected model's key (and the OpenAI key, for voice) only to the brain it starts on this PC, as that process's environment: never over the network, never to files or logs. Saving a key or changing the model restarts that brain.")
         return [self._brain_group(), k]
 
     def pane_safety(self):
@@ -228,9 +228,9 @@ class Settings(Surface):
         seg.setFixedWidth(300)
         a.row("Share", seg)
         a.note(m.sending_text + ".")
-        a.note("Freefall sees your whole screen — not just one page or window — so it can work across apps, plus the text and controls of the app you ask Freefall to use, even when another window covers it, and your voice.")
+        a.note("Divefall sees your whole screen — not just one page or window — so it can work across apps, plus the text and controls of the app you ask Divefall to use, even when another window covers it, and your voice.")
         b = Group("What the model sees")
-        b.toggle("Let the model see Freefall", "Off: the buddy, pills and popover are hidden from screen capture.", False)
+        b.toggle("Let the model see Divefall", "Off: the buddy, pills and popover are hidden from screen capture.", False)
         b.toggle("Hide password managers", "On: the visible part of 1Password, Bitwarden, KeePassXC, Dashlane, LastPass, Proton Pass and password prompt windows is black in every frame.", True)
         c = Group("Memory")
         c.toggle("Remember my recent tasks and preferences", "Kept only on this PC (readable by you alone). A short summary goes to the model you picked with each request.", True)
@@ -261,7 +261,7 @@ class Settings(Surface):
 
     def pane_about(self):
         a = Group()
-        info = wrap(hbox(DropMark(36), wrap(vbox(Text("Freefall", T_TITLE, "semibold"), Text("Version 0.5.0. Open source, model-agnostic.", T_CALLOUT, "regular", "ink2"), spacing=2)), "stretch", spacing=12))
+        info = wrap(hbox(DropMark(36), wrap(vbox(Text("Divefall", T_TITLE, "semibold"), Text("Version 0.5.0. Open source, model-agnostic.", T_CALLOUT, "regular", "ink2"), spacing=2)), "stretch", spacing=12))
         a.add(padded(info))
         s = Group("Something not working?")
         s.row(None, Button("Copy a report", "secondary"))

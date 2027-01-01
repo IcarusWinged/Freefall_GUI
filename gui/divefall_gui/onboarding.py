@@ -48,9 +48,9 @@ STEPS = ["Agent", "What is sent", "Permissions", "Voice", "Practice"]
 TITLES = [
     ("Pick the agent that does the work", "Use an account already signed in on this PC, or paste a key."),
     ("See what leaves this PC", "Check this once. It is the same list Settings shows later."),
-    ("Three permissions, and why", "Freefall asks Windows for only what it needs to see and act."),
+    ("Three permissions, and why", "Divefall asks Windows for only what it needs to see and act."),
     ("Say it instead of typing it", "Hold the keys, speak, let go. Speech to text can stay on this PC."),
-    ("Watch it do one thing", "A practice directory. Freefall searches it while you watch."),
+    ("Watch it do one thing", "A practice directory. Divefall searches it while you watch."),
 ]
 
 WHITE = QColor(255, 255, 255)
@@ -200,7 +200,7 @@ class Onboarding(Surface):
         super().__init__("ob_surface")
         self.m, self.step, self.art = model, step, art
         self.setFixedSize(W, H)
-        self.setWindowTitle("Welcome to Freefall")
+        self.setWindowTitle("Welcome to Divefall")
         self.root = QVBoxLayout(self)
         self.root.setContentsMargins(0, 0, 0, 0)
         self.root.setSpacing(0)
@@ -270,12 +270,12 @@ class Onboarding(Surface):
         ]
         lay.addWidget(self._list_card(rows))
         lay.addWidget(Text("Data goes to OpenAI", T_CALLOUT, "semibold", "ob_ink"))
-        lay.addWidget(Text("Freefall only asks each tool whether it is signed in. It never opens their sign-in files.", T_CAPTION, "regular", "ob_ink2", wrap=True))
+        lay.addWidget(Text("Divefall only asks each tool whether it is signed in. It never opens their sign-in files.", T_CAPTION, "regular", "ob_ink2", wrap=True))
         lay.addWidget(Button("▸  Configure manually", "ob_text"))
         lay.addWidget(Button("Just looking? Use the Demo model", "ob_accent"))
 
     def share(self, lay) -> None:
-        lay.addWidget(Text("Freefall sends to OpenAI (gpt-6.1-terra):", T_BODY, "semibold", "ob_ink"))
+        lay.addWidget(Text("Divefall sends to OpenAI (gpt-6.1-terra):", T_BODY, "semibold", "ob_ink"))
         rows = [
             self._row("screen_record", "Your whole screen", "A screenshot of every window, with password managers blacked out.", None),
             self._row("keyboard", "What you ask", "The text of your request, or your voice if speech stays in the cloud.", None),
@@ -289,9 +289,9 @@ class Onboarding(Surface):
 
     def permissions(self, lay) -> None:
         rows = [
-            self._row("pointer", "Act", "Lets Freefall click and type in other apps (UI Automation).", StatusTag(True, "Allowed")),
-            self._row("screen_record", "See", "Lets Freefall capture your screen to read what is on it.", StatusTag(True, "Allowed")),
-            self._row("mic", "Hear", "Lets Freefall listen while you hold the talk keys.", Button("Allow", "ob_secondary")),
+            self._row("pointer", "Act", "Lets Divefall click and type in other apps (UI Automation).", StatusTag(True, "Allowed")),
+            self._row("screen_record", "See", "Lets Divefall capture your screen to read what is on it.", StatusTag(True, "Allowed")),
+            self._row("mic", "Hear", "Lets Divefall listen while you hold the talk keys.", Button("Allow", "ob_secondary")),
         ]
         lay.addWidget(self._list_card(rows))
         lay.addWidget(Text("Each one is checked live. Change them any time in Windows Settings > Privacy.", T_CALLOUT, "regular", "ob_ink2", wrap=True))

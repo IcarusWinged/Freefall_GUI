@@ -108,7 +108,7 @@ def draw_buddy(
     breath: float = 0.0,
     burst: float | None = None,
 ) -> None:
-    """The buddy is the Freefall cursor. (x, y) is the top left of its 28 unit box; the
+    """The buddy is the Divefall cursor. (x, y) is the top left of its 28 unit box; the
     pointer tip sits near the top left. Rings and the arc show the state."""
     from .cursor import draw_cursor
 

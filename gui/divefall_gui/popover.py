@@ -132,7 +132,7 @@ class AskField(QFrame):
         self.mic = MicButton(listening)
         self.mic.clicked.connect(self.mic_clicked)
         self.edit = QLineEdit(text)
-        self.edit.setPlaceholderText("Ask Freefall to do something")
+        self.edit.setPlaceholderText("Ask Divefall to do something")
         self.edit.setFrame(False)
         self.edit.setFont(font(T_BODY))
         self.edit.setStyleSheet(f"QLineEdit{{background:transparent;border:none;color:rgba({th.ink.red()},{th.ink.green()},{th.ink.blue()},255);}}")
@@ -168,7 +168,7 @@ class Popover(Surface):
 
     def __init__(self, model: M.AppModel):
         super().__init__("surface")
-        self.setWindowTitle("Freefall")
+        self.setWindowTitle("Divefall")
         self.m = model
         self.root = QVBoxLayout(self)
         self.root.setContentsMargins(0, 0, 0, 0)
@@ -226,7 +226,7 @@ class Popover(Surface):
         gear = IconButton("gear", 24, 14)
         gear.clicked.connect(self.open_settings)
         status = hbox(self._dot(color), Text(text, T_CAPTION, "medium", "ink2"), spacing=5)
-        return wrap(hbox(DropMark(16), Text("Freefall", T_HEADLINE, "semibold"), "stretch", wrap(status), gear, spacing=8))
+        return wrap(hbox(DropMark(16), Text("Divefall", T_HEADLINE, "semibold"), "stretch", wrap(status), gear, spacing=8))
 
     def _dot(self, color):
         from .widgets import Dot

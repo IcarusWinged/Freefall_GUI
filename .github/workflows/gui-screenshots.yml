@@ -24,8 +24,8 @@ jobs:
       - name: Render screenshots
         working-directory: gui
         env:
-          FREEFALL_QT: ${{ matrix.binding }}
-        run: python -m freefall_gui.shots ../shots
+          DIVEFALL_QT: ${{ matrix.binding }}
+        run: python -m divefall_gui.shots ../shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -34,8 +34,8 @@ jobs:
       - name: Stress test (fake brain, 20000 events)
         working-directory: gui
         env:
-          FREEFALL_QT: ${{ matrix.binding }}
-        run: python -m freefall_gui.stress --events 20000 --out ../stress/${{ matrix.binding }}.json
+          DIVEFALL_QT: ${{ matrix.binding }}
+        run: python -m divefall_gui.stress --events 20000 --out ../stress/${{ matrix.binding }}.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,4 +1,4 @@
-"""Render every window to a PNG (used by CI). python -m freefall_gui.shots OUT_DIR"""
+"""Render every window to a PNG (used by CI). python -m divefall_gui.shots OUT_DIR"""
 
 from __future__ import annotations
 
@@ -31,8 +31,8 @@ def scenes():
         "overlay-working": lambda: OverlayScene("working", bubble=True),
         "overlay-confirm": lambda: OverlayScene("waiting", confirm=True),
         "buddy-states": lambda: BuddySheet(),
-        "icon": lambda: __import__("freefall_gui.icon", fromlist=["IconSheet"]).IconSheet(),
-        "cursor": lambda: __import__("freefall_gui.cursor", fromlist=["CursorSheet"]).CursorSheet(),
+        "icon": lambda: __import__("divefall_gui.icon", fromlist=["IconSheet"]).IconSheet(),
+        "cursor": lambda: __import__("divefall_gui.cursor", fromlist=["CursorSheet"]).CursorSheet(),
     }
     for name, *_ in PANES:
         out[f"settings-{name.lower()}"] = lambda n=name: Settings(M.idle(), n)

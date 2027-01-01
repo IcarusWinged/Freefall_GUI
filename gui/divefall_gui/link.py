@@ -107,7 +107,7 @@ class BrainLink(QObject):
                     for t in done:
                         t.result()
             except Exception as e:  # noqa: BLE001 - any socket error is a reconnect
-                self.frame.emit(json.dumps({"type": "_link.down", "data": {"note": f"Freefall could not reach its brain at {self.url}. {type(e).__name__}"}}))
+                self.frame.emit(json.dumps({"type": "_link.down", "data": {"note": f"Divefall could not reach the Freefall brain at {self.url}. {type(e).__name__}"}}))
             if self._stop.is_set() or not self.reconnect:
                 break
             await asyncio.sleep(delay)

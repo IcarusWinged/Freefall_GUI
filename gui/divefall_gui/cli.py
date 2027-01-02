@@ -52,6 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--mode", choices=MODES, default="dry-run", help="session mode (default dry-run: nothing is clicked)")
         p.add_argument("--qt", choices=["pyside6", "pyqt6"], help="Qt binding (same as DIVEFALL_QT)")
         p.add_argument("--dark", action="store_true", help="force the dark theme")
+        p.add_argument("--no-buddy", action="store_true", help="do not show the floating buddy")
 
     c = sub.add_parser("connect", help="open the GUI on a running Freefall brain")
     c.add_argument("target", nargs="?", help="port, host:port or ws:// URL (default 8765)")
@@ -169,6 +170,7 @@ def run_gui(a: argparse.Namespace, url: str | None, brain: subprocess.Popen | No
     hints = app.styleHints()
     th.set_dark(a.dark or (hints.colorScheme().name == "Dark" if hasattr(hints, "colorScheme") else False))
     link = None
+    buddy = None
     if url:
         from .link import BrainLink
 
@@ -179,12 +181,23 @@ def run_gui(a: argparse.Namespace, url: str | None, brain: subprocess.Popen | No
         tick.setInterval(33)  # at most one rebuild per 33 ms
         tick.timeout.connect(lambda: w.set_model(link.model))
         link.changed.connect(lambda: None if tick.isActive() else tick.start())
+        if not a.no_buddy:
+            from .buddy_window import BuddyWindow
+
+            buddy = BuddyWindow(link.model)
+            link.changed.connect(lambda: buddy.set_model(link.model))
         w.ask.connect(link.ask)
         w._tick = tick
         link.start()
     else:
         w = Popover(M.idle())
+        if not a.no_buddy:
+            from .buddy_window import BuddyWindow
+
+            buddy = BuddyWindow(M.idle())
     w.show()
+    if buddy:
+        buddy.show()
     try:
         return app.exec()
     finally:

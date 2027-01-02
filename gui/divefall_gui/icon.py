@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from .cursor import draw_cursor
 from .gfx import diag_gradient
-from .qt import QColor, QIcon, QPainter, QPixmap, QRectF, QWidget, Qt
+from .qt import QColor, QIcon, QPainter, QPen, QPixmap, QRectF, QWidget, Qt
 
 
 def paint_icon(p: QPainter, size: float) -> None:
@@ -13,9 +13,16 @@ def paint_icon(p: QPainter, size: float) -> None:
     p.setPen(Qt.PenStyle.NoPen)
     from .qt import QBrush
 
-    p.setBrush(QBrush(diag_gradient(r, [QColor(0xFF, 0x8A, 0x5C), QColor(0xFF, 0x62, 0x33), QColor(0xE0, 0x44, 0x16)])))
+    p.setBrush(QBrush(diag_gradient(r, [QColor(0x2B, 0xD9, 0xC8), QColor(0x13, 0x7C, 0xD8), QColor(0x0A, 0x38, 0x8C)])))
     p.drawRoundedRect(r, size * 0.225, size * 0.225)
-    draw_cursor(p, size * 0.30, size * 0.20, size * 0.56, "idle", QColor(255, 255, 255))
+    draw_cursor(p, size * 0.30, size * 0.17, size * 0.56, "idle", QColor(255, 255, 255))
+    # a dive: two ripples under the cursor
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    for i, a in enumerate((150, 90)):
+        c = QColor(255, 255, 255, a)
+        p.setPen(QPen(c, max(1.0, size * 0.028), Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        w = size * (0.34 + 0.16 * i)
+        p.drawArc(QRectF(size * 0.5 - w / 2, size * 0.74 + i * size * 0.07, w, size * 0.10), 200 * 16, 140 * 16)
 
 
 def app_icon() -> QIcon:

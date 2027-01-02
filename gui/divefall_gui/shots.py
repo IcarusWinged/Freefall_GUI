@@ -31,6 +31,7 @@ def scenes():
         "overlay-working": lambda: OverlayScene("working", bubble=True),
         "overlay-confirm": lambda: OverlayScene("waiting", confirm=True),
         "buddy-states": lambda: BuddySheet(),
+        "buddy-window": lambda: __import__("divefall_gui.buddy_window_sheet", fromlist=["X"]).BuddyWindowSheet(),
         "icon": lambda: __import__("divefall_gui.icon", fromlist=["IconSheet"]).IconSheet(),
         "cursor": lambda: __import__("divefall_gui.cursor", fromlist=["CursorSheet"]).CursorSheet(),
     }

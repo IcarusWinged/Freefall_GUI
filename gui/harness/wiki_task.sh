@@ -60,7 +60,7 @@ divefall check 8765 --mode background | tee "$OUT/divefall-check.json"
 
 set +e
 timeout "$LIMIT_S" "$CLIENT" --brain ws://127.0.0.1:8765/v1/session --mode background \
-  --private "pid:$CHROME" --yes --text "$TASK" >"$OUT/client.log" 2>&1
+  --private "${PRIVATE:-firefox}" --yes --text "$TASK" >"$OUT/client.log" 2>&1
 STATUS=$?
 set -e
 echo "client exit: $STATUS" | tee "$OUT/result.txt"

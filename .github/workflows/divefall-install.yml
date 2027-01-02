@@ -25,10 +25,10 @@ jobs:
           Start-Sleep 100
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           Add-Type -Namespace W -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern void mouse_event(int f,int x,int y,int d,int e);'
-          function Move($x,$y){ [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x,$y) }
-          foreach ($xy in @(@(300,250),@(700,350),@(500,500),@(800,250))) { Move $xy[0] $xy[1]; Start-Sleep -Milliseconds 700 }
-          Move 700 420; Start-Sleep 3
-          Move 727 450; Start-Sleep -Milliseconds 700
+          function MoveMouse($x,$y){ [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x,$y) }
+          foreach ($xy in @(@(300,250),@(700,350),@(500,500),@(800,250))) { MoveMouse $xy[0] $xy[1]; Start-Sleep -Milliseconds 700 }
+          MoveMouse 700 420; Start-Sleep 3
+          MoveMouse 727 450; Start-Sleep -Milliseconds 700
           [W.M]::mouse_event(2,0,0,0,0); Start-Sleep -Milliseconds 80; [W.M]::mouse_event(4,0,0,0,0)
           Start-Sleep 2
           [System.Windows.Forms.SendKeys]::SendWait("open the calculator")

@@ -25,12 +25,12 @@ Start-Process python -ArgumentList "-m divefall_gui connect 8765 --mode backgrou
 Start-Sleep 6
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -Namespace W -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern void mouse_event(int f,int x,int y,int d,int e);'
-function Move($x,$y){ [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x,$y) }
-foreach ($xy in @(@(200,200),@(600,300),@(900,450),@(400,600),@(700,200),@(300,400))) { Move $xy[0] $xy[1]; Start-Sleep -Milliseconds 600 }
+function MoveMouse($x,$y){ [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x,$y) }
+foreach ($xy in @(@(200,200),@(600,300),@(900,450),@(400,600),@(700,200),@(300,400))) { MoveMouse $xy[0] $xy[1]; Start-Sleep -Milliseconds 600 }
 
 # 5. ask from the buddy: park the pointer, land on the buddy (it trails the pointer), click it, type, Enter
-Move 700 420; Start-Sleep 3
-Move 727 450; Start-Sleep -Milliseconds 700
+MoveMouse 700 420; Start-Sleep 3
+MoveMouse 727 450; Start-Sleep -Milliseconds 700
 [W.M]::mouse_event(2,0,0,0,0); Start-Sleep -Milliseconds 80; [W.M]::mouse_event(4,0,0,0,0)
 Start-Sleep 2
 [System.Windows.Forms.SendKeys]::SendWait($task)

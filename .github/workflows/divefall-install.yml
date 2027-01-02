@@ -1,0 +1,51 @@
+name: Divefall install recording
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: choco install ffmpeg -y --no-progress
+      - name: Record a fresh install, then ask from the buddy
+        shell: pwsh
+        run: |
+          $out = "$env:RUNNER_TEMP\out"; New-Item -ItemType Directory -Force "$out\frames" | Out-Null
+          $ff = Start-Process ffmpeg -ArgumentList "-y -loglevel error -f gdigrab -framerate 10 -i desktop -t 170 -c:v libx264 -preset veryfast -pix_fmt yuv420p `"$out\recording.mp4`"" -PassThru
+          $repo = (Get-Location).Path
+          Start-Process powershell -ArgumentList "-NoExit","-ExecutionPolicy","Bypass","-File","$repo\gui\harness\install_demo.ps1","-Repo","$repo","-Dir","$env:RUNNER_TEMP\Divefall" -WorkingDirectory $repo
+          Start-Sleep 100
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type -Namespace W -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern void mouse_event(int f,int x,int y,int d,int e);'
+          function Move($x,$y){ [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x,$y) }
+          foreach ($xy in @(@(300,250),@(700,350),@(500,500),@(800,250))) { Move $xy[0] $xy[1]; Start-Sleep -Milliseconds 700 }
+          Move 700 420; Start-Sleep 3
+          Move 727 450; Start-Sleep -Milliseconds 700
+          [W.M]::mouse_event(2,0,0,0,0); Start-Sleep -Milliseconds 80; [W.M]::mouse_event(4,0,0,0,0)
+          Start-Sleep 2
+          [System.Windows.Forms.SendKeys]::SendWait("open the calculator")
+          Start-Sleep 1
+          [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+          $ff.WaitForExit(120000) | Out-Null
+          ffmpeg -y -loglevel error -i "$out\recording.mp4" -vf "fps=1,scale=960:-1" "$out\frames\f%03d.png"
+      - name: Publish to the recordings-install branch
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p ../rec && cp -r "$RUNNER_TEMP/out/." ../rec/
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan recordings-install
+          git rm -rf . -q
+          mkdir rec && cp -r ../rec/. rec/
+          git add rec
+          git commit -q -m "Divefall install recording"
+          git push -f origin recordings-install

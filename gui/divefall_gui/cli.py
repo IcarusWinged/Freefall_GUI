@@ -53,6 +53,9 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--qt", choices=["pyside6", "pyqt6"], help="Qt binding (same as DIVEFALL_QT)")
         p.add_argument("--dark", action="store_true", help="force the dark theme")
         p.add_argument("--no-buddy", action="store_true", help="do not show the floating buddy")
+        p.add_argument("--hands", metavar="CMD", help="the Freefall client that runs requests (default freefall-windows, or freefall-linux)")
+        p.add_argument("--private", metavar="APP", help="bind requests to one app (needed for --mode background)")
+        p.add_argument("--accept-hosted", action="store_true", help="accept, once, that the screen goes to the brain's hosted model (passes --yes to the client)")
 
     c = sub.add_parser("connect", help="open the GUI on a running Freefall brain")
     c.add_argument("target", nargs="?", help="port, host:port or ws:// URL (default 8765)")
@@ -169,38 +172,76 @@ def run_gui(a: argparse.Namespace, url: str | None, brain: subprocess.Popen | No
     app.setWindowIcon(app_icon())
     hints = app.styleHints()
     th.set_dark(a.dark or (hints.colorScheme().name == "Dark" if hasattr(hints, "colorScheme") else False))
+    from . import hands as H
+    from .ask_bubble import AskBubble
+
     link = None
     buddy = None
     if url:
         from .link import BrainLink
 
         link = BrainLink(url, a.mode, M.AppModel(status="connecting", recent=[], tasks=[]))
-        w = Popover(link.model)
-        tick = QTimer()
-        tick.setSingleShot(True)
-        tick.setInterval(33)  # at most one rebuild per 33 ms
-        tick.timeout.connect(lambda: w.set_model(link.model))
-        link.changed.connect(lambda: None if tick.isActive() else tick.start())
-        if not a.no_buddy:
-            from .buddy_window import BuddyWindow
-
-            buddy = BuddyWindow(link.model)
-            link.changed.connect(lambda: buddy.set_model(link.model))
-        w.ask.connect(link.ask)
-        w._tick = tick
-        link.start()
+        model = link.model
     else:
-        w = Popover(M.idle())
-        if not a.no_buddy:
-            from .buddy_window import BuddyWindow
+        model = M.idle()
+    w = Popover(model)
+    tick = QTimer()
+    tick.setSingleShot(True)
+    tick.setInterval(33)  # at most one rebuild per 33 ms
 
-            buddy = BuddyWindow(M.idle())
+    def refresh() -> None:
+        w.set_model(model)
+        if buddy:
+            buddy.set_model(model)
+
+    tick.timeout.connect(refresh)
+
+    def changed() -> None:
+        if not tick.isActive():
+            tick.start()
+
+    hands = H.Hands(getattr(a, "hands", None), url or "", a.mode, getattr(a, "private", None), getattr(a, "accept_hosted", False)) if url else None
+    bubble = AskBubble()
+
+    def on_ask(text: str) -> None:
+        if hands is not None and hands.available():
+            if hands.run(text):
+                H.begin(model, text)
+            else:
+                return
+        elif url is None:  # demo: a pretend run so the colours can be seen
+            H.begin(model, text)
+            QTimer.singleShot(1800, lambda: (setattr(model, "activity", "waiting"), changed()))
+            QTimer.singleShot(3600, lambda: (H.end(model, 0, ""), setattr(model, "answer", "Demo: nothing was sent anywhere."), changed()))
+        else:
+            link.ask(text)  # no client on this PC: the brain plans, nothing acts
+        changed()
+
+    if hands is not None:
+        hands.line.connect(lambda ln: (print("hands:", ln, flush=True), H.progress(model, ln), changed()))
+        hands.finished.connect(lambda code, last: (H.end(model, code, last), changed()))
+        if not hands.available():
+            print(f"divefall: {hands.cmd[0]} not found; requests will only be planned by the brain (pass --hands PATH)", flush=True)
+    bubble.submitted.connect(on_ask)
+    w.ask.connect(on_ask)
+    if link:
+        link.changed.connect(changed)
+    if not a.no_buddy:
+        from .buddy_window import BuddyWindow
+
+        buddy = BuddyWindow(model)
+        buddy.clicked.connect(bubble.popup)
+    w._tick, w._bubble, w._hands = tick, bubble, hands
+    if link:
+        link.start()
     w.show()
     if buddy:
         buddy.show()
     try:
         return app.exec()
     finally:
+        if hands is not None:
+            hands.stop()
         if link:
             link.close()
         if brain and brain.poll() is None:

@@ -9,7 +9,7 @@ import math
 
 from . import model as M
 from .buddy import LabelPill, draw_buddy
-from .qt import QPainter, QPoint, QPixmap, QCursor, QTimer, QWidget, Qt
+from .qt import QPainter, QPoint, QPixmap, QCursor, QTimer, QWidget, Qt, Signal
 
 SCALE = 1.0
 BOX = int(28 * SCALE) + 16
@@ -24,18 +24,20 @@ def buddy_state(m: M.AppModel) -> str:
 
 
 class BuddyWindow(QWidget):
+    clicked = Signal(QPoint)
+
     def __init__(self, model: M.AppModel | None = None, follow: bool = True):
         super().__init__()
         self.setWindowFlags(
             Qt.WindowType.FramelessWindowHint
             | Qt.WindowType.WindowStaysOnTopHint
             | Qt.WindowType.Tool
-            | Qt.WindowType.WindowTransparentForInput
             | Qt.WindowType.NoDropShadowWindowHint
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setWindowTitle("Divefall buddy")
+        self._passthrough = None
         self.state = "idle"
         self._pill: LabelPill | None = None
         self._t = 0.0
@@ -67,12 +69,29 @@ class BuddyWindow(QWidget):
             w = max(BOX, self._pill.width())
             h = BOX - 8 + self._pill.height()
         self.setFixedSize(w, h)
+        self._apply_input()
         self.update()
+
+    def _apply_input(self) -> None:
+        """Click through while the agent works or in a static sheet; clickable when idle."""
+        want = (not self._follow) or self.state != "idle"
+        h = self.windowHandle()
+        if h is not None and want != self._passthrough:
+            h.setFlag(Qt.WindowType.WindowTransparentForInput, want)
+            self._passthrough = want
+
+    def showEvent(self, e) -> None:
+        super().showEvent(e)
+        self._apply_input()
+
+    def mousePressEvent(self, e) -> None:
+        if e.button() == Qt.MouseButton.LeftButton and self.state == "idle":
+            self.clicked.emit(self.pos())
 
     # ---- animation
     def _tick(self) -> None:
         self._t += 0.016
-        if self._follow:
+        if self._follow and not self.geometry().contains(QCursor.pos()):  # stay put under the pointer so it can be clicked
             target = QCursor.pos() + OFFSET - QPoint(int(8 + 5 * SCALE), int(8 + 4 * SCALE))
             if self._pos is None:
                 self._pos = [float(target.x()), float(target.y())]

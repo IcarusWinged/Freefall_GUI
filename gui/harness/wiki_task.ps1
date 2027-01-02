@@ -1,6 +1,6 @@
 # Divefall harness on real Windows: Divefall GUI + buddy, Chrome on Wikipedia, the Freefall Windows
 # client driving it with Gemini, the whole desktop recorded by ffmpeg (gdigrab).
-param([string]$Out = "out", [string]$Model = "gemini-3.5-flash-lite", [int]$Limit = 200)
+param([string]$Out = "out", [string]$Model = "gemini-3.5-flash-lite", [int]$Limit = 230)
 $ErrorActionPreference = "Continue"
 New-Item -ItemType Directory -Force -Path "$Out\frames" | Out-Null
 $Out = (Resolve-Path $Out).Path
@@ -19,18 +19,26 @@ Start-Process python -ArgumentList "-m freefall serve --host 127.0.0.1 --port 87
 for ($i = 0; $i -lt 60; $i++) { try { (New-Object Net.Sockets.TcpClient("127.0.0.1", 8765)).Close(); break } catch { Start-Sleep 1 } }
 divefall check 8765 --mode background | Tee-Object "$Out\divefall-check.json"
 
-# 4. the Divefall GUI and buddy
-Start-Process python -ArgumentList "-m divefall_gui connect 8765 --mode background --qt pyside6" -RedirectStandardOutput "$Out\divefall.log" -RedirectStandardError "$Out\divefall.err.log"
+# 4. the Divefall GUI and buddy; requests from the buddy run through the Freefall Windows client
+$client = (Resolve-Path "clients\target\release\freefall-windows.exe").Path
+Start-Process python -ArgumentList "-m divefall_gui connect 8765 --mode background --private chrome --hands `"$client`" --accept-hosted --qt pyside6" -RedirectStandardOutput "$Out\divefall.log" -RedirectStandardError "$Out\divefall.err.log"
 Start-Sleep 6
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-foreach ($xy in @(@(200,200),@(600,300),@(900,450),@(400,600),@(700,200),@(300,400))) {
-  [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($xy[0], $xy[1]); Start-Sleep -Milliseconds 600
-}
+Add-Type -Namespace W -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern void mouse_event(int f,int x,int y,int d,int e);'
+function Move($x,$y){ [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x,$y) }
+foreach ($xy in @(@(200,200),@(600,300),@(900,450),@(400,600),@(700,200),@(300,400))) { Move $xy[0] $xy[1]; Start-Sleep -Milliseconds 600 }
 
-# 5. the agent
-$client = "clients\target\release\freefall-windows.exe"
-& $client --brain ws://127.0.0.1:8765/v1/session --mode background --private chrome --yes --seconds 120 --text $task *> "$Out\client.log"
-"client exit: $LASTEXITCODE" | Tee-Object "$Out\result.txt"
+# 5. ask from the buddy: park the pointer, land on the buddy (it trails the pointer), click it, type, Enter
+Move 700 420; Start-Sleep 3
+Move 727 450; Start-Sleep -Milliseconds 700
+[W.M]::mouse_event(2,0,0,0,0); Start-Sleep -Milliseconds 80; [W.M]::mouse_event(4,0,0,0,0)
+Start-Sleep 2
+[System.Windows.Forms.SendKeys]::SendWait($task)
+Start-Sleep 1
+[System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+# let the agent work (the Windows client ends on its own; the GUI prints its lines)
+Start-Sleep -Seconds ([Math]::Max(10, $Limit - 75))
+"asked from the buddy" | Tee-Object "$Out\result.txt"
 
 # 6. finish the recording, cut frames
 $ff.WaitForExit(($Limit + 30) * 1000) | Out-Null

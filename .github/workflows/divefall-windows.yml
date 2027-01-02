@@ -7,7 +7,7 @@ on:
         default: "gemini-3.5-flash-lite"
       limit_s:
         description: "Recording length in seconds"
-        default: "200"
+        default: "230"
 
 permissions:
   contents: write

@@ -87,7 +87,7 @@ def _drop() -> QPainterPath:
 
 def cursor_ink(state: str):
     if state == "idle":
-        return "dark"
+        return th.canopy
     if state in ("waiting", "paused"):
         return th.hold
     if state == "error":

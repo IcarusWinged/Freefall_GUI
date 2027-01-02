@@ -22,10 +22,10 @@ def with_alpha(color: QColor, alpha: float) -> QColor:
 # name: (light, dark, light alpha, dark alpha)
 _TOKENS: dict[str, tuple[int, int, float, float]] = {
     # brand
-    "canopy": (0xFF6233, 0xFF7246, 1, 1),
-    "canopy_hi": (0xFF8F61, 0xFF9C73, 1, 1),
-    "canopy_deep": (0xE34A1C, 0xF0582B, 1, 1),
-    "canopy_soft": (0xFF6233, 0xFF7246, 0.12, 0.16),
+    "canopy": (0x1479E0, 0x3D93F0, 1, 1),
+    "canopy_hi": (0x5AA8F5, 0x6BB3F7, 1, 1),
+    "canopy_deep": (0x0D5FB8, 0x1F75D6, 1, 1),
+    "canopy_soft": (0x1479E0, 0x3D93F0, 0.12, 0.16),
     "sky": (0x5E9BFF, 0x7EAFFF, 1, 1),
     "hold": (0xF2A600, 0xFFBB2E, 1, 1),
     "hold_deep": (0xD48A00, 0xE8A010, 1, 1),

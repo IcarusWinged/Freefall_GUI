@@ -1,0 +1,35 @@
+{
+  "binding": "PyQt6",
+  "target": "fake-brain",
+  "events_expected": 20000,
+  "events_applied": 20000,
+  "events_lost": 0,
+  "bad_frames": 0,
+  "unknown_event_types": 0,
+  "seconds": 7.756,
+  "events_per_second": 2579,
+  "popover_rebuilds": 7,
+  "rebuild_ms": {
+    "p50": 173.21,
+    "p95": 276.68,
+    "max": 276.68
+  },
+  "python_heap_peak_mb": 1.9,
+  "tasks_finished": 200,
+  "confirms_asked": 66,
+  "client_frames_invalid": [],
+  "confirm_replies_seen_by_brain": 66,
+  "command_results_seen_by_brain": 132,
+  "session_create_valid": true,
+  "checks": {
+    "reached END": true,
+    "no events lost": true,
+    "no bad frames": true,
+    "rebuild p95 under 250 ms": false,
+    "session.create valid": true,
+    "every client frame valid": true,
+    "every confirm answered": true,
+    "every command refused": true
+  },
+  "passed": false
+}

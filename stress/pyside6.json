@@ -1,0 +1,35 @@
+{
+  "binding": "PySide6",
+  "target": "fake-brain",
+  "events_expected": 20000,
+  "events_applied": 20000,
+  "events_lost": 0,
+  "bad_frames": 0,
+  "unknown_event_types": 0,
+  "seconds": 5.099,
+  "events_per_second": 3922,
+  "popover_rebuilds": 6,
+  "rebuild_ms": {
+    "p50": 29.85,
+    "p95": 33.99,
+    "max": 33.99
+  },
+  "python_heap_peak_mb": 2.9,
+  "tasks_finished": 200,
+  "confirms_asked": 66,
+  "client_frames_invalid": [],
+  "confirm_replies_seen_by_brain": 66,
+  "command_results_seen_by_brain": 132,
+  "session_create_valid": true,
+  "checks": {
+    "reached END": true,
+    "no events lost": true,
+    "no bad frames": true,
+    "rebuild p95 under 250 ms": true,
+    "session.create valid": true,
+    "every client frame valid": true,
+    "every confirm answered": true,
+    "every command refused": true
+  },
+  "passed": true
+}

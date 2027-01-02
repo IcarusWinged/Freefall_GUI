@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Divefall harness: the real Freefall brain on Gemini drives Chrome on a virtual display,
+# Divefall harness: the real Freefall brain on Gemini drives Firefox on a virtual display,
 # while ffmpeg records the whole screen. Linux only (CI: ubuntu-latest).
 #   gui/harness/wiki_task.sh OUT_DIR
 # Env: GEMINI_API_KEY (required), MODEL (default gemini-3.5-flash-lite),
@@ -37,16 +37,21 @@ ffmpeg -y -loglevel error -f x11grab -video_size 1280x800 -framerate 10 -i "$DIS
   -c:v libx264 -preset veryfast -pix_fmt yuv420p "$OUT/recording.mp4" >"$SCRATCH/ffmpeg.log" 2>&1 &
 FFMPEG=$!
 
-# The app under control: Chrome on Wikipedia.
-google-chrome --no-sandbox --disable-gpu --no-first-run --no-default-browser-check \
-  --force-renderer-accessibility --user-data-dir="$SCRATCH/chrome" \
-  --window-position=0,0 --window-size=1280,800 https://en.wikipedia.org/wiki/Main_Page \
-  >"$SCRATCH/chrome.log" 2>&1 &
+# A window manager, so the browser window has the usual properties (pid, client list).
+openbox >"$SCRATCH/openbox.log" 2>&1 &
+PIDS+=($!)
+sleep 1
+
+# The app under control: Firefox on Wikipedia (it implements the accessibility text interface the browser lacks).
+mkdir -p "$SCRATCH/ff"
+MOZ_ENABLE_WAYLAND=0 firefox --no-remote --profile "$SCRATCH/ff" --width 1280 --height 800 \
+  https://en.wikipedia.org/wiki/Main_Page >"$SCRATCH/browser.log" 2>&1 &
 CHROME=$!
 PIDS+=($CHROME)
-sleep 8
+sleep 15
+xdotool search --pid "$CHROME" 2>/dev/null | head -3 || true
 
-# The real brain, on Gemini. Background mode acts only on the bound app (Chrome).
+# The real brain, on Gemini. Background mode acts only on the bound app (the browser).
 (sleep $((LIMIT_S + 60)) | freefall serve --host 127.0.0.1 --port 8765 --provider "gemini:$MODEL" >"$OUT/brain.log" 2>&1) &
 PIDS+=($!)
 for _ in $(seq 60); do python3 -c "import socket;socket.create_connection(('127.0.0.1',8765),1)" 2>/dev/null && break; sleep 1; done

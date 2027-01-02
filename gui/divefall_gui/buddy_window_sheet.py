@@ -14,7 +14,7 @@ class BuddyWindowSheet(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setFixedSize(760, 220)
+        self.setFixedSize(860, 220)
         self._shots = []
         for name, make in self.STATES:
             w = BuddyWindow(make(), follow=False)
@@ -31,4 +31,4 @@ class BuddyWindowSheet(QWidget):
             p.drawPixmap(x, 40, pm)
             p.setPen(QColor(255, 255, 255) if th.dark else QColor(0x16, 0x17, 0x1A))
             p.drawText(QRectF(x - 8, 150, 140, 24), 0x84, name)
-            x += 146
+            x += 166

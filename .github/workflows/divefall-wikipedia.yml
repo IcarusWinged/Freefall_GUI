@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
       - run: test -n "$GEMINI_API_KEY" || { echo "Repository secret GEMINI_API is empty or missing"; exit 1; }
       - name: System packages
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb at-spi2-core dbus dbus-x11 ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb at-spi2-core dbus dbus-x11 ffmpeg openbox xdotool
       - uses: actions/cache@v4
         with:
           path: |

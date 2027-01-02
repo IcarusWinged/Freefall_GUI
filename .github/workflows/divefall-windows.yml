@@ -1,0 +1,58 @@
+name: Divefall on Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        default: "gemini-3.5-flash-lite"
+      limit_s:
+        description: "Recording length in seconds"
+        default: "200"
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: windows-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: if (-not $env:GEMINI_API_KEY) { Write-Error "Repository secret GEMINI_API is empty or missing"; exit 1 }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            clients/target
+          key: freefall-windows-${{ hashFiles('clients/Cargo.lock') }}
+      - name: Build the Freefall Windows client
+        run: cargo build --release --manifest-path clients/Cargo.toml -p freefall-windows
+      - name: Install brain, Divefall (PySide6) and ffmpeg
+        run: |
+          pip install . "./gui[pyside6]"
+          choco install ffmpeg -y --no-progress
+      - name: Run and record
+        run: ./gui/harness/wiki_task.ps1 -Out "$env:RUNNER_TEMP\out" -Model "${{ inputs.model }}" -Limit ${{ inputs.limit_s }}
+      - name: Logs
+        if: always()
+        run: |
+          Get-Content "$env:RUNNER_TEMP\out\result.txt" -ErrorAction SilentlyContinue
+          Get-Content "$env:RUNNER_TEMP\out\client.log" -Tail 25 -ErrorAction SilentlyContinue
+          Get-Content "$env:RUNNER_TEMP\out\divefall.err.log" -Tail 15 -ErrorAction SilentlyContinue
+      - name: Publish to the recordings-windows branch
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p ../rec && cp -r "$RUNNER_TEMP/out/." ../rec/
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan recordings-windows
+          git rm -rf . -q
+          mkdir rec && cp -r ../rec/. rec/
+          git add rec
+          git commit -q -m "Divefall Windows run"
+          git push -f origin recordings-windows

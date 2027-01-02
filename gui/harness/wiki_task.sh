@@ -58,6 +58,16 @@ for _ in $(seq 60); do python3 -c "import socket;socket.create_connection(('127.
 
 divefall check 8765 --mode background | tee "$OUT/divefall-check.json"
 
+# The Divefall GUI itself (popover + the floating buddy), on the same screen as the agent.
+QT_QPA_PLATFORM=xcb divefall connect 8765 --mode background --qt "${QT:-pyside6}" >"$OUT/divefall.log" 2>&1 &
+PIDS+=($!)
+sleep 6
+xdotool search --name '^Divefall$' windowmove 880 40 2>/dev/null || true
+# Sweep the pointer so the buddy visibly follows it.
+for xy in "200 200" "600 300" "900 500" "400 650" "700 200" "300 400"; do
+  xdotool mousemove $xy; sleep 0.6
+done
+
 set +e
 timeout "$LIMIT_S" "$CLIENT" --brain ws://127.0.0.1:8765/v1/session --mode background \
   --private "${PRIVATE:-firefox}" --yes --text "$TASK" >"$OUT/client.log" 2>&1

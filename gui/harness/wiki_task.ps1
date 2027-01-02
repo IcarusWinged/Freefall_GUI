@@ -4,14 +4,14 @@ param([string]$Out = "out", [string]$Model = "gemini-3.5-flash-lite", [int]$Limi
 $ErrorActionPreference = "Continue"
 New-Item -ItemType Directory -Force -Path "$Out\frames" | Out-Null
 $Out = (Resolve-Path $Out).Path
-$task = "In the browser you see Wikipedia. Use the Wikipedia search box to search for Claude, press Enter, and open the article about Claude, the AI assistant made by Anthropic. Then scroll down once to show the article."
+$task = "In the browser you see Wikipedia. Use the Wikipedia search box to search for Claude, click the Search button next to the box (do not press Enter), and open the article about Claude, the AI assistant made by Anthropic. Then scroll down once to show the article."
 
 # 1. record the desktop for a fixed time (ffmpeg then finalizes the file by itself)
 $ff = Start-Process ffmpeg -ArgumentList "-y -loglevel error -f gdigrab -framerate 10 -i desktop -t $Limit -c:v libx264 -preset veryfast -pix_fmt yuv420p `"$Out\recording.mp4`"" -PassThru -RedirectStandardError "$Out\ffmpeg.log"
 
 # 2. the app under control
 $chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-Start-Process $chrome -ArgumentList "--force-renderer-accessibility","--no-first-run","--new-window","--start-maximized","https://en.wikipedia.org/wiki/Main_Page"
+Start-Process $chrome -ArgumentList "--force-renderer-accessibility","--no-first-run","--new-window","--window-position=380,0","--window-size=900,700","https://en.wikipedia.org/wiki/Main_Page"
 Start-Sleep 10
 
 # 3. the real Freefall brain on Gemini

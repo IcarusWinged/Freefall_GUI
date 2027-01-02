@@ -1,0 +1,8 @@
+brain python: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python (Python 3.12.16, not bundled)
+note: safety checker openai:gpt-6-luna has no key, using the offline 'local' checker
+note: speech-to-text openai:gpt-4o-mini-transcribe has no key, using gemini:gemini-3.5-flash-lite
+note: model gemini:gemini-3.5-flash-lite uses GEMINI_API_KEY, from this environment
+brain listening on ws://127.0.0.1:8765/v1/session (provider=gemini:gemini-3.5-flash-lite decider=local)
+task 2903320799000001 active origin=user
+task 2903320799000001 stopped: Task stopped: press #30 did not run: bad_command: the element has no action
+task 2903320799000001 stopped origin=user

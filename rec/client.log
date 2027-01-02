@@ -1,0 +1,11 @@
+stop: press Esc twice; or run `freefall-linux stop` (or `freefall stop`; it creates /home/runner/.freefall/stop); or run `kill -USR1 4333`
+session s_740bf5b4c3e34832be695149c76c515f with freefall/0.5.0
+brain not verified: this launch did not start the brain at ws://127.0.0.1:8765/v1/session
+hosted services the brain sends screen, text or audio to: Google (planner, speech-to-text)
+consent: accepted with --yes for Google
+Freefall is sharing only the windows of firefox (Private mode) with the brain at ws://127.0.0.1:8765/v1/session until this run ends. To stop everything, press Esc twice, or run `freefall-linux stop` (or `freefall stop`; it creates /home/runner/.freefall/stop), or run `kill -USR1 4333`.
+c_000000000001 ok=true 
+c_000000000002 ok=false stale_target
+c_000000000003 ok=false bad_command: the element has no action
+log: brain error stopped: Task stopped: press #30 did not run: bad_command: the element has no action
+error: task stopped

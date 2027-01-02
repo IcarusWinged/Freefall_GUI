@@ -1,0 +1,9 @@
+{
+  "url": "ws://127.0.0.1:8765/v1/session",
+  "ok": true,
+  "session": "s_b9423ef9fbe746728ed8dd1955ec61de",
+  "brain": "freefall/0.5.0",
+  "provider": "gemini:gemini-3.5-flash-lite",
+  "decider": "local",
+  "connect_ms": 274
+}

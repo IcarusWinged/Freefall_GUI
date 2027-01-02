@@ -1,0 +1,3 @@
+task 3077960342300001 active origin=user
+task 3077960342300001 stopped: Task stopped: click 552 119 left did not run: off_target_window
+task 3077960342300001 stopped origin=user

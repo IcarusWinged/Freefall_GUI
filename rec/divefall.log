@@ -1,0 +1,12 @@
+hands: session s_7401c164bfc24b74ae8bff8a11997f35 with freefall/0.5.0
+hands: brain not verified: this launch did not start the brain at ws://127.0.0.1:8765/v1/session
+hands: hosted services the brain sends screen, text or audio to: Google (planner, speech-to-text)
+hands: consent: accepted with --yes for Google
+hands: Freefall is sharing only the windows of chrome (Private mode) with the brain at ws://127.0.0.1:8765/v1/session until this run ends. Windows draws a yellow border around what is shared. Press Esc twice to stop everything. Esc twice may not reach Freefall while a window running as administrator has focus; click another window first, or close this terminal to stop.
+hands: c_000000000001 ok=false off_target_window
+hands: c_000000000002 ok=false bad_command: the field is read-only
+hands: c_000000000003 ok=false off_target_window
+hands: c_000000000001: Background pointer input refused. Check that the requested point is inside the target window and unobstructed.
+hands: c_000000000003: Background pointer input refused. Check that the requested point is inside the target window and unobstructed.
+hands: log: brain error stopped: Task stopped: click 552 119 left did not run: off_target_window
+hands: error: task stopped
